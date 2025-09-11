@@ -1,220 +1,86 @@
-import { removeRule, rule } from '@/services/ant-design-pro/api';
-import type { ActionType, ProColumns, ProDescriptionsItemProps } from '@ant-design/pro-components';
-import {
-  FooterToolbar,
-  PageContainer,
-  ProDescriptions,
-  ProTable,
-} from '@ant-design/pro-components';
-import { useRequest } from '@umijs/max';
-import { Button, Drawer, Input, message } from 'antd';
-import React, { useCallback, useRef, useState } from 'react';
-import CreateForm from './components/CreateForm';
-import UpdateForm from './components/UpdateForm';
-const TableList: React.FC = () => {
-  const actionRef = useRef<ActionType | null>(null);
-  const [showDetail, setShowDetail] = useState<boolean>(false);
-  const [currentRow, setCurrentRow] = useState<API.RuleListItem>();
-  const [selectedRowsState, setSelectedRows] = useState<API.RuleListItem[]>([]);
+import { listChartByPageUsingPost } from '@/services/wangbi/chartController';
+import { UploadOutlined } from '@ant-design/icons';
+import { useModel } from '@umijs/max';
+import { Button, Form, Input, Select, Space, Upload } from 'antd';
+import TextArea from 'antd/es/input/TextArea';
+import React, { useEffect, useState } from 'react';
 
-  /**
-   * @en-US International configuration
-   * @zh-CN 国际化配置
-   * */
+const Login: React.FC = () => {
+  const [type, setType] = useState<string>('account');
+  const { setInitialState } = useModel('@@initialState');
 
-  const [messageApi, contextHolder] = message.useMessage();
-  const { run: delRun, loading } = useRequest(removeRule, {
-    manual: true,
-    onSuccess: () => {
-      setSelectedRows([]);
-      actionRef.current?.reloadAndRest?.();
-      messageApi.success('Deleted successfully and will refresh soon');
-    },
-    onError: () => {
-      messageApi.error('Delete failed, please try again');
-    },
+  useEffect(() => {
+    listChartByPageUsingPost({}).then((res: any) => {
+      console.error('res', res);
+    });
   });
-  const columns: ProColumns<API.RuleListItem>[] = [
-    {
-      title: '规则名称',
-      dataIndex: 'name',
-      render: (dom, entity) => {
-        return (
-          <a
-            onClick={() => {
-              setCurrentRow(entity);
-              setShowDetail(true);
-            }}
-          >
-            {dom}
-          </a>
-        );
-      },
-    },
-    {
-      title: '描述',
-      dataIndex: 'desc',
-      valueType: 'textarea',
-    },
-    {
-      title: '服务调用次数',
-      dataIndex: 'callNo',
-      sorter: true,
-      hideInForm: true,
-      renderText: (val: string) => `${val}${'万'}`,
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      hideInForm: true,
-      valueEnum: {
-        0: {
-          text: '关闭',
-          status: 'Default',
-        },
-        1: {
-          text: '运行中',
-          status: 'Processing',
-        },
-        2: {
-          text: '已上线',
-          status: 'Success',
-        },
-        3: {
-          text: '异常',
-          status: 'Error',
-        },
-      },
-    },
-    {
-      title: '上次调度时间',
-      sorter: true,
-      dataIndex: 'updatedAt',
-      valueType: 'dateTime',
-      renderFormItem: (item, { defaultRender, ...rest }, form) => {
-        const status = form.getFieldValue('status');
-        if (`${status}` === '0') {
-          return false;
-        }
-        if (`${status}` === '3') {
-          return <Input {...rest} placeholder={'请输入异常原因！'} />;
-        }
-        return defaultRender(item);
-      },
-    },
-    {
-      title: '操作',
-      dataIndex: 'option',
-      valueType: 'option',
-      render: (_, record) => [
-        <UpdateForm
-          trigger={<a>配置</a>}
-          key="config"
-          onOk={actionRef.current?.reload}
-          values={record}
-        />,
-        <a key="subscribeAlert" href="https://procomponents.ant.design/">
-          订阅警报
-        </a>,
-      ],
-    },
-  ];
 
-  /**
-   *  Delete node
-   * @zh-CN 删除节点
-   *
-   * @param selectedRows
-   */
-  const handleRemove = useCallback(
-    async (selectedRows: API.RuleListItem[]) => {
-      if (!selectedRows?.length) {
-        messageApi.warning('请选择删除项');
-        return;
-      }
-      await delRun({
-        data: {
-          key: selectedRows.map((row) => row.key),
-        },
-      });
-    },
-    [delRun, messageApi.warning],
-  );
+  const onFinish = (values: any) => {
+    // 看看能否得到用户的输入
+    console.log('表单内容: ', values);
+  };
+
   return (
-    <PageContainer>
-      {contextHolder}
-      <ProTable<API.RuleListItem, API.PageParams>
-        headerTitle={'查询表格'}
-        actionRef={actionRef}
-        rowKey="key"
-        search={{
-          labelWidth: 120,
-        }}
-        toolBarRender={() => [<CreateForm key="create" reload={actionRef.current?.reload} />]}
-        request={rule}
-        columns={columns}
-        rowSelection={{
-          onChange: (_, selectedRows) => {
-            setSelectedRows(selectedRows);
-          },
-        }}
-      />
-      {selectedRowsState?.length > 0 && (
-        <FooterToolbar
-          extra={
-            <div>
-              已选择{' '}
-              <a
-                style={{
-                  fontWeight: 600,
-                }}
-              >
-                {selectedRowsState.length}
-              </a>{' '}
-              项 &nbsp;&nbsp;
-              <span>
-                服务调用次数总计{' '}
-                {selectedRowsState.reduce((pre, item) => pre + (item.callNo ?? 0), 0)} 万
-              </span>
-            </div>
-          }
-        >
-          <Button
-            loading={loading}
-            onClick={() => {
-              handleRemove(selectedRowsState);
-            }}
-          >
-            批量删除
-          </Button>
-          <Button type="primary">批量审批</Button>
-        </FooterToolbar>
-      )}
+    // 把页面内容指定一个类名add-chart
+    <div className="add-chart">
+      <Form
+        // 表单名称改为addChart
+        name="addChart"
+        onFinish={onFinish}
+        // 初始化数据啥都不填，为空
+        initialValues={{  }}
+  >
+  {/* 前端表单的name，对应后端接口请求参数里的字段，
+  此处name对应后端分析目标goal,label是左侧的提示文本，
+  rules=....是必填项提示*/}
+  <Form.Item name="goal" label="分析目标" rules={[{ required: true, message: '请输入分析目标!' }]}>
+      {/* placeholder文本框内的提示语 */}
+      <TextArea placeholder="请输入你的分析需求，比如：分析网站用户的增长情况"/>
+  </Form.Item>
 
-      <Drawer
-        width={600}
-        open={showDetail}
-        onClose={() => {
-          setCurrentRow(undefined);
-          setShowDetail(false);
-        }}
-        closable={false}
-      >
-        {currentRow?.name && (
-          <ProDescriptions<API.RuleListItem>
-            column={2}
-            title={currentRow?.name}
-            request={async () => ({
-              data: currentRow || {},
-            })}
-            params={{
-              id: currentRow?.name,
-            }}
-            columns={columns as ProDescriptionsItemProps<API.RuleListItem>[]}
-          />
-        )}
-      </Drawer>
-    </PageContainer>
+  {/* 还要输入图表名称 */}
+  <Form.Item name="name" label="图表名称">
+      <Input placeholder="请输入图表名称" />
+  </Form.Item>
+
+  {/* 图表类型是非必填，所以不做校验 */}
+  <Form.Item
+    name="selchartTypeect"
+    label="图表类型"
+    >
+    <Select
+    options={[
+      { value: '折线图', label: '折线图' },
+      { value: '柱状图', label: '柱状图' },
+      { value: '堆叠图', label: '堆叠图' },
+      { value: '饼图', label: '饼图' },
+      { value: '雷达图', label: '雷达图' },
+    ]}
+    />
+  </Form.Item>
+
+  {/* 文件上传 */}
+  <Form.Item
+      name="file"
+      label="原始数据"
+    >
+      {/* action:当你把文件上传之后，他会把文件上传至哪个接口。
+      这里肯定是调用自己的后端，先不用这个 */}
+      <Upload name="file">
+        <Button icon={<UploadOutlined />}>上传 CSV 文件</Button>
+      </Upload>
+    </Form.Item>
+    
+    <Form.Item wrapperCol={{ span: 12, offset: 6 }}>
+      <Space>
+        <Button type="primary" htmlType="submit">
+          提交
+        </Button>
+        <Button htmlType="reset">重置</Button>
+      </Space>
+    </Form.Item>
+  </Form>
+    </div>
   );
 };
-export default TableList;
+export default Login;

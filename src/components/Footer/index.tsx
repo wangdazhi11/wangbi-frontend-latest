@@ -8,24 +8,24 @@ const Footer: React.FC = () => {
       style={{
         background: 'none',
       }}
-      copyright="Powered by Ant Desgin"
+      copyright="Powered by 得志"
       links={[
         {
-          key: 'Ant Design Pro',
-          title: 'Ant Design Pro',
-          href: 'https://pro.ant.design',
+          key: 'gitHub仓库地址',
+          title: '您的私人助手',
+          href: 'https://github.com/wangdazhi11',
           blankTarget: true,
         },
         {
           key: 'github',
           title: <GithubOutlined />,
-          href: 'https://github.com/ant-design/ant-design-pro',
+          href: 'https://github.com/wangdazhi11',
           blankTarget: true,
         },
         {
-          key: 'Ant Design',
-          title: 'Ant Design',
-          href: 'https://ant.design',
+          key: 'abc',
+          title: 'gitHub仓库地址',
+          href: 'https://github.com/wangdazhi11',
           blankTarget: true,
         },
       ]}

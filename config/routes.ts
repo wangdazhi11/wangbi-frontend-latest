@@ -1,6 +1,7 @@
 export default [
   { name:'登录', path: '/user', layout: false, routes: [{ path: '/user/login', component: './user/login' }] },
-  { name:'欢迎页面',path: '/welcome', icon: 'smile', component: './Welcome' },
+  { path: '/', redirect:'/add_chart' },
+  { name:'智能分析', path:'/add_chart', icon: 'smile', component: './AddChart'},
   {
     path: '/admin',
     icon: 'crown',
@@ -10,7 +11,6 @@ export default [
       { path: '/admin/sub-page', name: '管理员页面2',component: './Admin' },
     ],
   },
-  { icon: 'table', path: '/list', component: './table-list', name:'表格页', },
   { path: '/', redirect: '/welcome' },
   { path: '*', layout: false, component: './404' },
 ];
